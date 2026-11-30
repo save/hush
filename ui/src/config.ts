@@ -5,7 +5,7 @@ export const SUPPORT = {
   githubSponsors: '', // e.g. 'https://github.com/sponsors/yourname'
   buyMeACoffee: '', // e.g. 'https://buymeacoffee.com/yourname'
   github: 'https://github.com/save/hush', // the repo, for stars and issues
-  chromeWebStore: '', // the store listing, for reviews
+  chromeWebStore: 'https://chromewebstore.google.com/detail/hush/kgldbpcpjejmbpjcbabagfcbanadanmc', // the store listing
   download: 'https://github.com/save/hush/releases/latest/download/hush.zip', // the newest packed release
   website: 'https://save.github.io/hush/', // the homepage (GitHub Pages)
 };
