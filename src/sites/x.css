@@ -1077,3 +1077,114 @@ html[data-hush-site="x"] [data-testid="userFollowIndicator"] :is(div, span) {
 
 /* focus mode: room at the bottom of the column for the island (styles in generic.css) */
 html[data-hush-site="x"][data-hush-zen]:not([data-hush-wide]) main[role="main"] { padding-bottom: 96px !important; }
+
+/* ==========================================================================
+   The rebuilt X (Dec 2026): Tailwind + X's "xds" components, no data-testid.
+   x.js marks it html[data-hush-xv="2"]. Colours are X's own --x-* tokens, so a
+   remap here calms every surface at once; the rest keys off the new landmarks:
+   nav[aria-label="Primary"] (links tagged data-hush-nav by x.js), the menu's
+   column [data-hush-rail], main, aside, and posts as main section article.
+   ========================================================================== */
+
+/* ---------- palette ---------------------------------------------------------- */
+html[data-hush-site="x"][data-hush-xv="2"] {
+  --x-fg-primary: var(--h-fg) !important;
+  --x-fg-secondary: var(--h-dim) !important;
+  --x-fg-tertiary: var(--h-faint) !important;
+  --x-fg-brand: var(--h-fg) !important;
+  --x-border-normal: var(--h-line) !important;
+  --x-border-divider: var(--h-line) !important;
+  --x-border-elevated: var(--h-line) !important;
+  --x-border-hover: var(--h-line) !important;
+  --x-border-media: transparent !important;
+  --x-btn-brand: var(--h-fg) !important;
+  --x-btn-brand-hover: var(--h-fg) !important;
+  --x-btn-brand-pressed: var(--h-dim) !important;
+  --x-fg-on-brand: #000 !important;
+  --x-bg-inputs: var(--h-field) !important;
+  --x-font-sans: var(--h-font) !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-theme="light"] {
+  --x-fg-on-brand: #fff !important;
+}
+
+/* ---------- the menu: quiet words, upsells gone ----------------------------------- */
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] a:is(
+  [data-hush-nav="grok"], [data-hush-nav="premium"], [data-hush-nav="studio"], [data-hush-nav="articles"], [data-hush-nav="calls"], [data-hush-nav="follow"]
+) {
+  display: none !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] a {
+  color: var(--h-dim) !important;
+  transition: color 0.2s ease !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] a:is(:hover, [data-hush-active]) {
+  color: var(--h-fg) !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] [data-label] {
+  text-transform: lowercase;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+}
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] a[data-hush-active] [data-label] {
+  font-weight: 600 !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"] nav[aria-label="Primary"] svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+/* menu style: words only / icons only */
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-navstyle="words"] nav[aria-label="Primary"] a svg {
+  display: none !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-navstyle="icons"] nav[aria-label="Primary"] [data-label] {
+  display: none !important;
+}
+/* the post button: a quiet solid, not a big blue pill */
+html[data-hush-site="x"][data-hush-xv="2"] [data-hush-rail] a[href="/compose/post"] {
+  background: var(--h-fg) !important;
+  color: var(--h-bg-solid, #000) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-theme="light"] [data-hush-rail] a[href="/compose/post"] {
+  color: #fff !important;
+}
+
+/* ---------- right column: trends, news, who to follow, Premium ------------------------ */
+html[data-hush-site="x"][data-hush-xv="2"]:not([data-hush-wide]) aside:has(section) {
+  display: none !important;
+}
+
+/* the floating Grok and chat launchers in the corner (the old app's drawers were hidden too) */
+html[data-hush-site="x"][data-hush-xv="2"] [data-slot="xds-dock-launcher"] {
+  display: none !important;
+}
+
+/* ---------- posts -------------------------------------------------------------------- */
+/* Grok's "explain this post" and the views/analytics count */
+html[data-hush-site="x"][data-hush-xv="2"] main article :is(button, a):is([aria-label="Explain this post"], [aria-label$="View post analytics"], [aria-label^="Grok"]) {
+  display: none !important;
+}
+/* option: hide like and repost numbers */
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-nocounts] main article button:is([aria-label$=". Like"], [aria-label$=". Liked"], [aria-label$=". Repost"], [aria-label$=". Reposted"], [aria-label$=". Reply"]) span:not(:has(svg)) {
+  display: none !important;
+}
+/* option: soft media — images sit back until you point at them */
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-softmedia] main article :is(img, video):not([src*="profile_images"]) {
+  filter: saturate(0.72) brightness(0.94);
+  transition: filter 0.3s ease !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-softmedia] main article:hover :is(img, video) {
+  filter: none;
+}
+
+/* ---------- focus mode: just the column; the menu is the island ---------------------------- */
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-zen]:not([data-hush-wide]) :is([data-hush-rail], aside) {
+  display: none !important;
+}
+html[data-hush-site="x"][data-hush-xv="2"][data-hush-zen]:not([data-hush-wide]) main {
+  padding-bottom: 96px !important;
+}

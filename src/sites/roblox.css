@@ -414,6 +414,11 @@ html[data-hush-site="rbx"] [data-testid="section-header"] :is(p, .text-secondary
 html[data-hush-site="rbx"] [data-testid="section-header"] [data-testid="icon-component"] {
   opacity: 0.4;
 }
+/* profile: items, games and favourites sit on the page, without Roblox's grey squares behind
+   transparent pictures (loading placeholders keep their surface) */
+html[data-hush-site="rbx"][data-hush-path="profile"] :is(.item-card-thumb-container, .game-card-thumb-container, .thumbnail-2d-container:not(.shimmer)):not(.user-profile-header-details-avatar-container *) {
+  background-color: transparent !important;
+}
 /* tiles: soft corners, quiet metadata, a little lift on hover */
 html[data-hush-site="rbx"] :is(.thumbnail-2d-container, .game-card-thumb-container, .featured-game-icon-container, .item-card-thumb-container) {
   border-radius: 12px !important;
@@ -609,6 +614,28 @@ html[data-hush-site="rbx"] .avatar-editor-header h1 {
   html[data-hush-site="rbx"]:not([data-hush-zen]) #wrap.left-nav-new-width #container-main {
     margin-left: 224px !important;
   }
+  /* Roblox's inner column (width-[288px]) stays 273px wide inside the slimmer menu, which
+     clipped the "you are here" pill and cut counts short (113 read as 11) */
+  html[data-hush-site="rbx"]:not([data-hush-zen]) #left-navigation-container .left-nav > div > div {
+    width: 224px !important;
+    min-width: 224px !important;
+    max-width: 224px !important;
+    flex: none !important;
+  }
+}
+html[data-hush-site="rbx"] #left-navigation-container .left-nav > div > div > div {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+/* the account row: a small avatar beside the name, not a 72px circle */
+html[data-hush-site="rbx"] #left-navigation-container a[data-hush-nav="me"] :is(.size-1800, .\!size-1800) {
+  width: 40px !important;
+  height: 40px !important;
+}
+html[data-hush-site="rbx"] #left-navigation-container a[data-hush-nav="me"] {
+  gap: 12px !important;
+  padding-top: 4px !important;
+  padding-bottom: 12px !important;
 }
 html[data-hush-site="rbx"] #left-navigation-container .left-nav > div {
   padding-top: 18px !important;

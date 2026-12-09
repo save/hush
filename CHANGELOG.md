@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8
+
+- **X works again:** X rebuilt its website in December 2026 and the hooks hush used were gone, so X showed up mostly untouched. hush now recognises the new X: its colours become hush's quiet palette, the menu is quiet lowercase words without Grok, Subscription, Creator Studio, Articles, Calls and Follow, the right column (trends, news, who to follow, Premium) goes, the Post button is a quiet solid, posts lose the view counts and Grok's "explain this post", the floating Grok and chat buttons go, ads and suggestion modules leave the timeline, and focus mode, menu style, soft media, hidden counts, mute words and notifications all follow the new layout. The old X keeps working for anyone still served it.
+- **Roblox menu:** the menu column no longer clips its contents. The "you are here" pill had run into the edge and unread counts were cut short (113 showed as 11); the account row is now a small avatar beside your name.
+- **Roblox profiles:** items, games and favourites sit straight on the page, without Roblox's grey squares behind transparent pictures.
+
 ## 0.6.7
 
 - **Roblox loading placeholders, redesigned:** Roblox's sliding grey band becomes a flat, soft surface in hush's tone with a faint glint passing over it (or, with reduced motion on, a gentle breathe), and thumbnails ease in when they arrive.

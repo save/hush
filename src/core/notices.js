@@ -42,9 +42,9 @@
   // counters: [key, () => count, (n) => [title, body], open it]
   const COUNTERS = {
     'x.com': [
-      ['bell', () => num(($('a[data-testid="AppTabBar_Notifications_Link"]') || { getAttribute: () => '' }).getAttribute('aria-label')), (n) => ['Notifications', many(n, 'Something new for you', 'new notifications')], () => goTo('/notifications')],
-      ['chat', () => num(($('a[data-testid="AppTabBar_DirectMessage_Link"]') || { getAttribute: () => '' }).getAttribute('aria-label')), (n) => ['New message', many(n, 'Someone sent you a message', 'unread chats')],
-        () => { const a = $('a[data-testid="AppTabBar_DirectMessage_Link"]'); if (a) a.click(); else goTo('/i/chat'); }]
+      ['bell', () => num(($('a[data-testid="AppTabBar_Notifications_Link"]') || { getAttribute: () => '' }).getAttribute('aria-label')) || num(($('nav[aria-label="Primary"] a[href="/notifications"]') || { dataset: {} }).dataset.hushTail), (n) => ['Notifications', many(n, 'Something new for you', 'new notifications')], () => goTo('/notifications')],
+      ['chat', () => num(($('a[data-testid="AppTabBar_DirectMessage_Link"]') || { getAttribute: () => '' }).getAttribute('aria-label')) || num(($('nav[aria-label="Primary"] a[href^="/i/chat"]') || { dataset: {} }).dataset.hushTail), (n) => ['New message', many(n, 'Someone sent you a message', 'unread chats')],
+        () => { const a = $('a[data-testid="AppTabBar_DirectMessage_Link"], nav[aria-label="Primary"] a[href^="/i/chat"]'); if (a) a.click(); else goTo('/i/chat'); }]
     ],
     'youtube.com': [
       ['bell', () => num(($('ytd-notification-topbar-button-renderer .yt-spec-icon-badge-shape__badge, ytd-notification-topbar-button-renderer #notification-count') || {}).textContent), (n) => ['Notifications', many(n, 'A new video or reply', 'new notifications')],

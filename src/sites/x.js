@@ -2,14 +2,20 @@
 // Most of the look is CSS (x.css). This JS layer handles what CSS can't:
 // page awareness, nav badges, ads / promo / suggestion removal, separator
 // colors, keyboard shortcuts and tune-palette commands.
+//
+// December 2026: X rebuilt its web app (Tailwind + its "xds" components). The
+// data-testid hooks are gone; the new app is marked data-hush-xv="2" and gets its
+// own layer below (…2 functions) and in x.css (the [data-hush-xv="2"] section).
+// The old rules stay for anyone still served the old app.
 Hush.register({
   id: 'x',
   name: 'X',
   match: (host) => /(^|\.)(x|twitter)\.com$/.test(host),
   // mute words: a post is its whole timeline cell
   mute: {
-    items: 'article[data-testid="tweet"]',
-    target: (el) => el.closest('[data-testid="cellInnerDiv"]') || el,
+    items: 'article[data-testid="tweet"], main section article:not(article article)',
+    // old app: its timeline cell; new app: the wrapper around the post
+    target: (el) => el.closest('[data-testid="cellInnerDiv"]') || (el.matches('main section article') ? el.parentElement : el),
   },
   options: [
     { key: 'navstyle', label: 'menu', group: 'layout', desc: 'How the sidebar shows its links', choices: ['words', 'icons', 'both'], default: 'both', keywords: 'sidebar nav style' },
@@ -106,6 +112,14 @@ Hush.register({
       if (p.includes('/status/')) return 'status';
       if (p.startsWith('/i/')) return 'i';
       return 'profile';
+    }
+
+    // the rebuilt app (Dec 2026): a "Primary" nav and no banner header
+    function syncVersion() {
+      const v2 = !!document.querySelector('nav[aria-label="Primary"]') && !document.querySelector('header[role="banner"]');
+      if (v2 !== (root.getAttribute('data-hush-xv') === '2')) {
+        if (v2) root.setAttribute('data-hush-xv', '2'); else root.removeAttribute('data-hush-xv');
+      }
     }
 
     function syncRoute() {
@@ -515,6 +529,74 @@ Hush.register({
       if (!lineSheet.isConnected) (document.head || root).append(lineSheet);
     }
 
+    // ---- the rebuilt app (data-hush-xv="2") ------------------------------------------
+    const v2On = () => root.getAttribute('data-hush-xv') === '2';
+    const mark = (el, attr, val) => { if (el.getAttribute(attr) !== val) el.setAttribute(attr, val); };
+    // menu links by what they are, so CSS can quiet the upsells and name where you are
+    const NAV2 = [['/home', 'home'], ['/explore', 'explore'], ['/notifications', 'notifications'], ['/i/connect_people', 'follow'],
+      ['/i/chat', 'chat'], ['/messages', 'chat'], ['/i/calls', 'calls'], ['/i/grok', 'grok'], ['/i/premium', 'premium'], ['/i/verified', 'premium'],
+      ['/i/history', 'history'], ['/i/bookmarks', 'history'], ['/i/jf/creators', 'studio'], ['/compose/articles', 'articles'], ['/i/communities', 'communities'], ['/i/lists', 'lists']];
+    function syncNav2() {
+      if (!v2On()) return;
+      const nav = document.querySelector('nav[aria-label="Primary"]');
+      if (!nav) return;
+      // the column the menu sits in (focus mode hides it)
+      const rail = nav.closest('div[class*="sm:block"]') || nav.parentElement && nav.parentElement.parentElement && nav.parentElement.parentElement.parentElement;
+      if (rail && !rail.hasAttribute('data-hush-rail')) rail.setAttribute('data-hush-rail', '');
+      const p = location.pathname;
+      for (const a of nav.querySelectorAll('a[href]')) {
+        const href = a.getAttribute('href');
+        const hit = NAV2.find(([h]) => href === h || href.startsWith(h + '/'));
+        mark(a, 'data-hush-nav', hit ? hit[1] : (a.getAttribute('aria-label') || '').toLowerCase() === 'profile' ? 'profile' : 'other');
+        // unread counts: whatever number the link shows besides its word
+        const word = (a.querySelector('[data-label]') || {}).textContent || '';
+        const m = (a.textContent || '').replace(word, '').match(/(\d+\+?)/) || (a.getAttribute('aria-label') || '').match(/(\d+\+?)/);
+        const count = m ? m[1] : '';
+        if (a.dataset.hushTail !== count) a.dataset.hushTail = count;
+        const active = p === href || p.startsWith(href + '/');
+        if (active !== a.hasAttribute('data-hush-active')) a.toggleAttribute('data-hush-active', active);
+      }
+    }
+    // right column: name each box by its heading; news, trends and suggestions are noise
+    function cleanSide2() {
+      if (!v2On()) return;
+      for (const sec of document.querySelectorAll('aside section')) {
+        const h = sec.querySelector('h2, h3, [role="heading"]');
+        const t = (h ? h.textContent : '').trim().toLowerCase();
+        const noise = !!t && NOISE_HEADINGS.some((n) => t === n || t.startsWith(n));
+        setHidden(sec, noise || !!sec.querySelector(PROMO_LINKS));
+      }
+    }
+    // timeline: ads go; inline suggestion modules (a heading outside any post) go with their rows
+    function cleanTimeline2() {
+      if (!v2On()) return;
+      const list = document.querySelector('main section');
+      if (!list) return;
+      for (const art of list.querySelectorAll('article:not(article article)')) {
+        const cell = art.parentElement;
+        if (cell) setHidden(cell, isAd2(art));
+      }
+      for (const h of list.querySelectorAll('h2, [role="heading"]')) {
+        if (h.closest('article')) continue;
+        const t = h.textContent.trim().toLowerCase();
+        if (!NOISE_HEADINGS.some((n) => t === n || t.startsWith(n))) continue;
+        // the module is the heading's top-level block in the list
+        let block = h;
+        while (block.parentElement && block.parentElement !== list && !block.parentElement.matches('section > div')) block = block.parentElement;
+        setHidden(block, true);
+      }
+      // the home composer (option: hide composer on home)
+      const dz = document.querySelector('main [data-media-upload-dropzone]');
+      if (dz && !dz.hasAttribute('data-hush-homecompose')) dz.setAttribute('data-hush-homecompose', '');
+    }
+    function isAd2(article) {
+      for (const span of article.querySelectorAll('span')) {
+        if (span.children.length) continue;
+        if (AD_LABELS.has(span.textContent.trim().toLowerCase())) return true;
+      }
+      return false;
+    }
+
     // ---- keyboard ----------------------------------------------------------------
     // X already has great native keys (j/k, l, r, t, b, n, g h…). hush adds:
     //   /       search            ctrl/⌘ k   tune palette (engine)
@@ -704,17 +786,17 @@ Hush.register({
     };
 
     // ---- focus mode: the menu becomes a "dynamic island" at the bottom (src/core/island.js) ----
-    const tail = (testid) => () => { const a = document.querySelector(`a[data-testid="${testid}"]`); return a ? a.dataset.hushTail || '' : ''; };
+    const tail = (testid, href) => () => { const a = document.querySelector(`a[data-testid="${testid}"]`) || document.querySelector(`nav[aria-label="Primary"] a[href="${href}"]`); return a ? a.dataset.hushTail || '' : ''; };
     const island = Hush.island({
       items: [
         { id: 'home', label: 'home', icon: 'house', path: () => '/home' },
         { id: 'explore', label: 'explore', icon: 'compass', path: () => '/explore' },
-        { id: 'notifications', label: 'notifications', icon: 'bell', path: () => '/notifications', count: tail('AppTabBar_Notifications_Link') },
-        { id: 'chat', label: 'chat', icon: 'message-circle', path: () => { const a = document.querySelector('a[data-testid="AppTabBar_DirectMessage_Link"]'); return a ? a.getAttribute('href') : '/i/chat'; }, count: tail('AppTabBar_DirectMessage_Link') },
+        { id: 'notifications', label: 'notifications', icon: 'bell', path: () => '/notifications', count: tail('AppTabBar_Notifications_Link', '/notifications') },
+        { id: 'chat', label: 'chat', icon: 'message-circle', path: () => { const a = document.querySelector('a[data-testid="AppTabBar_DirectMessage_Link"], nav[aria-label="Primary"] a[href^="/i/chat"]'); return a ? a.getAttribute('href') : '/i/chat'; }, count: tail('AppTabBar_DirectMessage_Link', '/i/chat') },
         { id: 'bookmarks', label: 'bookmarks', icon: 'bookmark', path: () => '/i/history' },
         { id: 'profile', label: 'profile', icon: 'user', path: () => profilePath() }
       ],
-      extra: [{ id: 'write', label: 'post', icon: 'pencil', run: () => { const btn = document.querySelector('a[data-testid="SideNav_NewTweet_Button"]'); if (btn) btn.click(); else go('/compose/post'); } }],
+      extra: [{ id: 'write', label: 'post', icon: 'pencil', run: () => { const btn = document.querySelector('a[data-testid="SideNav_NewTweet_Button"], a[href="/compose/post"]'); if (btn) btn.click(); else go('/compose/post'); } }],
       go,
       onLeave: () => { ctx.setOption('zen', false); ctx.toast('focus mode off', false); }
     });
@@ -722,7 +804,7 @@ Hush.register({
 
     // ---- loop --------------------------------------------------------------------
     let queued = false;
-    const STEPS = [syncRoute, detectTheme, syncNav, cleanTimeline, huntPromos, recolorLines, styleChat, markComposers, markSticky, markInlineBlue, markSearch, syncTabIndicators, markHomeComposer, syncIsland];
+    const STEPS = [syncVersion, syncRoute, detectTheme, syncNav2, cleanSide2, cleanTimeline2, syncNav, cleanTimeline, huntPromos, recolorLines, styleChat, markComposers, markSticky, markInlineBlue, markSearch, syncTabIndicators, markHomeComposer, syncIsland];
     const warned = new Set();
     function tick() {
       queued = false;
@@ -771,7 +853,8 @@ Hush.register({
         if (st) st.remove();
       }
       for (const el of document.querySelectorAll('[data-hush-hide]')) el.removeAttribute('data-hush-hide');
-      for (const a of ['data-hush-theme', 'data-hush-path', 'data-hush-wide']) root.removeAttribute(a);
+      for (const a of ['data-hush-nav', 'data-hush-rail', 'data-hush-active']) document.querySelectorAll(`[${a}]`).forEach((el) => el.removeAttribute(a));
+      for (const a of ['data-hush-theme', 'data-hush-path', 'data-hush-wide', 'data-hush-xv']) root.removeAttribute(a);
     };
   }
 });
